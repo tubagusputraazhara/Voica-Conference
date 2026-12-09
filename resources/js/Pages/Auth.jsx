@@ -34,7 +34,6 @@ export default function Auth({ mode = 'login', status: propStatus }) {
     const VOICE_MODELS = [
         { value: 'ecapa', label: 'ECAPA-TDNN', desc: 'Baseline — seimbang & sudah teruji' },
         { value: 'resnet34', label: 'ResNet-34', desc: 'Ringan & cepat' },
-        { value: 'wavlm', label: 'WavLM', desc: 'Paling akurat, lebih berat' },
     ];
 
     // Validasi Biodata Register (4 field wajib terisi & password cocok)
@@ -367,7 +366,7 @@ export default function Auth({ mode = 'login', status: propStatus }) {
                             {authMode === 'register' && (
                                 <div className="space-y-2">
                                     <label className="text-xs font-bold uppercase tracking-wider text-slate-400 ml-1">Model Verifikasi Suara</label>
-                                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                         {VOICE_MODELS.map((m) => (
                                             <button
                                                 key={m.value}

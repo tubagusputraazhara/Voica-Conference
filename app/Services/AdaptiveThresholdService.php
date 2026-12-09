@@ -16,7 +16,7 @@ class AdaptiveThresholdService
      * Threshold defaults
      */
     const THRESHOLD_RELAXED = 0.25;    // 62.5% - Untuk re-verify dalam 10 menit
-    const THRESHOLD_STANDARD = 0.35;   // 67.5% - Default (Evaluated Optimal EER)
+    const THRESHOLD_STANDARD = 0.40;   // 70% - Default (AASIST grey zone adds +0.10 -> 75%)
     const THRESHOLD_HIGH = 0.45;       // 72.5% - Transaksi besar
     const THRESHOLD_STRICT = 0.55;     // 77.5% - Transaksi sangat besar / high risk
 

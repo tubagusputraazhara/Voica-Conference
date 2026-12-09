@@ -1,0 +1,71 @@
+[
+  {
+    "backbone": "ecapa",
+    "model_display_name": "ecapa",
+    "device": "cpu",
+    "load_time_s": 0.151,
+    "model_size_mb": 79.22,
+    "num_parameters": 20767552,
+    "ram_usage_mb": 238.14,
+    "ram_after_inference_mb": 251.75,
+    "ram_peak_mb": 256.59,
+    "vram_usage_mb": null,
+    "flush_denormal": true,
+    "torch_num_threads": 10,
+    "single_embedding_latency_ms": {
+      "mean": 56.823,
+      "std": 28.377,
+      "min": 22.603,
+      "max": 95.848
+    },
+    "pair_matching_latency_ms_mean": 113.646,
+    "runs": 30,
+    "warmup": 3
+  },
+  {
+    "backbone": "resnet34",
+    "model_display_name": "ResNet-34",
+    "device": "cpu",
+    "load_time_s": 11.697,
+    "model_size_mb": 25.31,
+    "num_parameters": 6634336,
+    "ram_usage_mb": 370.77,
+    "ram_after_inference_mb": 361.17,
+    "ram_peak_mb": 381.29,
+    "vram_usage_mb": null,
+    "flush_denormal": true,
+    "torch_num_threads": 10,
+    "single_embedding_latency_ms": {
+      "mean": 69.164,
+      "std": 7.929,
+      "min": 61.318,
+      "max": 93.988
+    },
+    "pair_matching_latency_ms_mean": 138.327,
+    "runs": 30,
+    "warmup": 3
+  },
+  {
+    "backbone": "wavlm",
+    "model_display_name": "WavLM-Base",
+    "device": "cpu",
+    "load_time_s": 10.845,
+    "model_size_mb": 385.71,
+    "num_parameters": 101112153,
+    "ram_usage_mb": 266.43,
+    "ram_after_inference_mb": 668.95,
+    "ram_peak_mb": 673.27,
+    "vram_usage_mb": null,
+    "flush_denormal": true,
+    "torch_num_threads": 10,
+    "single_embedding_latency_ms": {
+      "mean": 203.482,
+      "std": 15.437,
+      "min": 188.756,
+      "max": 248.709
+    },
+    "pair_matching_latency_ms_mean": 406.964,
+    "runs": 30,
+    "warmup": 3
+  }
+]

@@ -1,0 +1,17 @@
+{
+  "backbone": "wavlm",
+  "total_trials": 19900,
+  "total_target": 300,
+  "total_nontarget": 19600,
+  "eer": 0.05733843537414965,
+  "eer_percentage": 5.733843537414965,
+  "threshold_similarity_percentage": 94.49402259819468,
+  "threshold_cosine_similarity": 0.8898804519638934,
+  "accuracy_at_eer_threshold": 0.9420100502512563,
+  "confusion_matrix": {
+    "TP": 283,
+    "TN": 18463,
+    "FP": 1137,
+    "FN": 17
+  }
+}
