@@ -1,0 +1,170 @@
+{
+  "far_targets": [
+    0.01,
+    0.001
+  ],
+  "bootstrap": {
+    "replicates": 1000,
+    "seed": 2026,
+    "unit": "speaker"
+  },
+  "trials": 19900,
+  "nontarget": 19600,
+  "operating_points": {
+    "ecapa_official": {
+      "far_0.01": {
+        "frr_percentage": 5.000000000000004,
+        "threshold_cosine": 0.41160038853836145,
+        "ci95_low": 0.605790043290047,
+        "ci95_high": 58.894927536231876
+      },
+      "far_0.001": {
+        "frr_percentage": 78.33333333333333,
+        "threshold_cosine": 0.7384983061431967,
+        "ci95_low": 6.291454081632654,
+        "ci95_high": 93.95468293700459
+      }
+    },
+    "resnet34": {
+      "far_0.01": {
+        "frr_percentage": 4.666666666666663,
+        "threshold_cosine": 0.42309639071874594,
+        "ci95_low": 0.2550813008130074,
+        "ci95_high": 35.193055555555546
+      },
+      "far_0.001": {
+        "frr_percentage": 54.333333333333336,
+        "threshold_cosine": 0.6956567818949748,
+        "ci95_low": 3.100178890876571,
+        "ci95_high": 78.43239379084967
+      }
+    },
+    "wavlm": {
+      "far_0.01": {
+        "frr_percentage": 34.66666666666667,
+        "threshold_cosine": 0.9384864000305138,
+        "ci95_low": 16.497222222222227,
+        "ci95_high": 52.668027210884354
+      },
+      "far_0.001": {
+        "frr_percentage": 72.66666666666667,
+        "threshold_cosine": 0.9649038200577373,
+        "ci95_low": 48.08905945419104,
+        "ci95_high": 88.84798387096774
+      }
+    }
+  },
+  "holm": {
+    "m_tests": 12,
+    "tests": [
+      {
+        "model_a": "ecapa_official",
+        "model_b": "resnet34",
+        "condition": "full",
+        "p_raw": 0.56,
+        "p_raw_is_upper_bound": false,
+        "p_holm": 1.0,
+        "significant_holm_5pct": false
+      },
+      {
+        "model_a": "ecapa_official",
+        "model_b": "resnet34",
+        "condition": "1s",
+        "p_raw": 0.202,
+        "p_raw_is_upper_bound": false,
+        "p_holm": 0.808,
+        "significant_holm_5pct": false
+      },
+      {
+        "model_a": "ecapa_official",
+        "model_b": "resnet34",
+        "condition": "3s",
+        "p_raw": 0.582,
+        "p_raw_is_upper_bound": false,
+        "p_holm": 1.0,
+        "significant_holm_5pct": false
+      },
+      {
+        "model_a": "ecapa_official",
+        "model_b": "resnet34",
+        "condition": "5s",
+        "p_raw": 0.504,
+        "p_raw_is_upper_bound": false,
+        "p_holm": 1.0,
+        "significant_holm_5pct": false
+      },
+      {
+        "model_a": "ecapa_official",
+        "model_b": "wavlm",
+        "condition": "full",
+        "p_raw": 0.004,
+        "p_raw_is_upper_bound": false,
+        "p_holm": 0.036000000000000004,
+        "significant_holm_5pct": true
+      },
+      {
+        "model_a": "ecapa_official",
+        "model_b": "wavlm",
+        "condition": "1s",
+        "p_raw": 0.072,
+        "p_raw_is_upper_bound": false,
+        "p_holm": 0.36,
+        "significant_holm_5pct": false
+      },
+      {
+        "model_a": "ecapa_official",
+        "model_b": "wavlm",
+        "condition": "3s",
+        "p_raw": 0.006,
+        "p_raw_is_upper_bound": false,
+        "p_holm": 0.042,
+        "significant_holm_5pct": true
+      },
+      {
+        "model_a": "ecapa_official",
+        "model_b": "wavlm",
+        "condition": "5s",
+        "p_raw": 0.018,
+        "p_raw_is_upper_bound": false,
+        "p_holm": 0.10799999999999998,
+        "significant_holm_5pct": false
+      },
+      {
+        "model_a": "resnet34",
+        "model_b": "wavlm",
+        "condition": "full",
+        "p_raw": 0.002,
+        "p_raw_is_upper_bound": false,
+        "p_holm": 0.02,
+        "significant_holm_5pct": true
+      },
+      {
+        "model_a": "resnet34",
+        "model_b": "wavlm",
+        "condition": "1s",
+        "p_raw": 0.004,
+        "p_raw_is_upper_bound": false,
+        "p_holm": 0.036000000000000004,
+        "significant_holm_5pct": true
+      },
+      {
+        "model_a": "resnet34",
+        "model_b": "wavlm",
+        "condition": "3s",
+        "p_raw": 0.0,
+        "p_raw_is_upper_bound": true,
+        "p_holm": 0.012,
+        "significant_holm_5pct": true
+      },
+      {
+        "model_a": "resnet34",
+        "model_b": "wavlm",
+        "condition": "5s",
+        "p_raw": 0.0,
+        "p_raw_is_upper_bound": true,
+        "p_holm": 0.012,
+        "significant_holm_5pct": true
+      }
+    ]
+  }
+}

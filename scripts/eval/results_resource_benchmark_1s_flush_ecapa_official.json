@@ -1,0 +1,25 @@
+[
+  {
+    "backbone": "ecapa_official",
+    "model_display_name": "ECAPA-TDNN",
+    "device": "cpu",
+    "load_time_s": 1.169,
+    "model_size_mb": 79.22,
+    "num_parameters": 20767552,
+    "ram_usage_mb": 244.96,
+    "ram_after_inference_mb": 263.62,
+    "ram_peak_mb": 275.86,
+    "vram_usage_mb": null,
+    "flush_denormal": true,
+    "torch_num_threads": 10,
+    "single_embedding_latency_ms": {
+      "mean": 68.625,
+      "std": 27.765,
+      "min": 24.828,
+      "max": 101.328
+    },
+    "pair_matching_latency_ms_mean": 137.251,
+    "runs": 30,
+    "warmup": 3
+  }
+]

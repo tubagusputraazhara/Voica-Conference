@@ -1,0 +1,17 @@
+{
+  "backbone": "resnet34",
+  "total_trials": 19900,
+  "total_target": 300,
+  "total_nontarget": 19600,
+  "eer": 0.023324829931972782,
+  "eer_percentage": 2.3324829931972784,
+  "threshold_similarity_percentage": 66.8429067527149,
+  "threshold_cosine_similarity": 0.33685813505429785,
+  "accuracy_at_eer_threshold": 0.9766834170854272,
+  "confusion_matrix": {
+    "TP": 293,
+    "TN": 19143,
+    "FP": 457,
+    "FN": 7
+  }
+}

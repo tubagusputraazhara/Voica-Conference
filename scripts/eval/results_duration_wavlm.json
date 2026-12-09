@@ -1,0 +1,77 @@
+{
+  "backbone": "wavlm",
+  "dataset_dir": "C:\\xampp\\htdocs\\voica_conference\\datasets\\speaker_eval_echofake",
+  "total_trials": 19900,
+  "total_target": 300,
+  "total_nontarget": 19600,
+  "protocol": "enrollment = klip utuh (file1), uji = N detik pertama klip file2",
+  "flat_threshold_similarity_percentage": 70.0,
+  "results": {
+    "full": {
+      "eer_percentage": 5.7338,
+      "threshold_similarity_percentage": 94.494,
+      "threshold_cosine_similarity": 0.8899,
+      "at_flat_threshold": {
+        "threshold_similarity_percentage": 70.0,
+        "far_percentage": 94.5969,
+        "frr_percentage": 0.0
+      },
+      "mean_cosine_target": 0.9418,
+      "mean_cosine_nontarget": 0.6582
+    },
+    "1s": {
+      "eer_percentage": 26.3325,
+      "threshold_similarity_percentage": 84.7903,
+      "threshold_cosine_similarity": 0.6958,
+      "at_full_length_eer_threshold": {
+        "threshold_similarity_percentage": 94.494,
+        "far_percentage": 1.0561,
+        "frr_percentage": 81.3333
+      },
+      "at_flat_threshold": {
+        "threshold_similarity_percentage": 70.0,
+        "far_percentage": 82.9541,
+        "frr_percentage": 7.6667
+      },
+      "mean_cosine_target": 0.7506,
+      "mean_cosine_nontarget": 0.5726,
+      "clips_shorter_than_duration": 0
+    },
+    "3s": {
+      "eer_percentage": 8.3325,
+      "threshold_similarity_percentage": 93.0435,
+      "threshold_cosine_similarity": 0.8609,
+      "at_full_length_eer_threshold": {
+        "threshold_similarity_percentage": 94.494,
+        "far_percentage": 4.3878,
+        "frr_percentage": 16.0
+      },
+      "at_flat_threshold": {
+        "threshold_similarity_percentage": 70.0,
+        "far_percentage": 92.6173,
+        "frr_percentage": 0.0
+      },
+      "mean_cosine_target": 0.9211,
+      "mean_cosine_nontarget": 0.6434,
+      "clips_shorter_than_duration": 0
+    },
+    "5s": {
+      "eer_percentage": 6.3146,
+      "threshold_similarity_percentage": 94.2423,
+      "threshold_cosine_similarity": 0.8848,
+      "at_full_length_eer_threshold": {
+        "threshold_similarity_percentage": 94.494,
+        "far_percentage": 5.6122,
+        "frr_percentage": 7.6667
+      },
+      "at_flat_threshold": {
+        "threshold_similarity_percentage": 70.0,
+        "far_percentage": 93.949,
+        "frr_percentage": 0.0
+      },
+      "mean_cosine_target": 0.938,
+      "mean_cosine_nontarget": 0.6543,
+      "clips_shorter_than_duration": 0
+    }
+  }
+}

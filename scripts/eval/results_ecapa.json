@@ -1,0 +1,17 @@
+{
+  "backbone": "ecapa",
+  "total_trials": 19900,
+  "total_target": 300,
+  "total_nontarget": 19600,
+  "eer": 0.0633248299319728,
+  "eer_percentage": 6.332482993197281,
+  "threshold_similarity_percentage": 64.07283538458053,
+  "threshold_cosine_similarity": 0.2814567076916106,
+  "accuracy_at_eer_threshold": 0.9366834170854271,
+  "confusion_matrix": {
+    "TP": 281,
+    "TN": 18359,
+    "FP": 1241,
+    "FN": 19
+  }
+}

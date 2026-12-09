@@ -98,7 +98,7 @@ def compute_eer(embeddings_path: str, output_path: str = None):
         "\n>>> TODO: isi threshold ini ke DEFAULT_THRESHOLD di "
         f"scripts/voice_processor_{backbone}.py "
         f"(gunakan nilai cosine similarity mentah: {eer_threshold_cosine:.4f})"
-        if backbone != 'ecapa' else ""
+        if backbone in ('resnet34', 'wavlm') else ""
     )
 
     result = {

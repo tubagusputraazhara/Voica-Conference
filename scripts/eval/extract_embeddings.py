@@ -27,6 +27,8 @@ BACKBONES = {
     'ecapa': 'voice_processor_ecapa',
     'resnet34': 'voice_processor_resnet34',
     'wavlm': 'voice_processor_wavlm',
+    # ECAPA-TDNN resmi SpeechBrain (khusus paper, lihat eval/ecapa_official.py)
+    'ecapa_official': 'ecapa_official',
 }
 
 
