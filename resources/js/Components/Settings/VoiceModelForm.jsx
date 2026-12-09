@@ -13,16 +13,19 @@ import { useAudioRecorder } from '../../Hooks/useAudioRecorder';
 const VOICE_MODELS = [
     { value: 'ecapa', label: 'ECAPA-TDNN', desc: 'Baseline — seimbang & sudah teruji' },
     { value: 'resnet34', label: 'ResNet-34', desc: 'Ringan & cepat' },
-    { value: 'wavlm', label: 'WavLM', desc: 'Paling akurat, lebih berat' },
 ];
 
-const MODEL_LABEL = Object.fromEntries(VOICE_MODELS.map(m => [m.value, m.label]));
+// WavLM is no longer offered, but older accounts may still be enrolled with it.
+const MODEL_LABEL = {
+    ...Object.fromEntries(VOICE_MODELS.map(m => [m.value, m.label])),
+    wavlm: 'WavLM',
+};
 
 export default function VoiceModelForm({ user }) {
     const [justUpdated, setJustUpdated] = useState(false);
 
     const { data, setData, post, processing, errors, reset } = useForm({
-        voice_model: user.voice_model || 'ecapa',
+        voice_model: VOICE_MODELS.some(m => m.value === user.voice_model) ? user.voice_model : 'ecapa',
         voice_audio_base64: '',
         current_password: '',
     });
@@ -67,7 +70,7 @@ export default function VoiceModelForm({ user }) {
 
                 <div className="space-y-3">
                     <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Pilih Model Baru</label>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                         {VOICE_MODELS.map((m) => (
                             <button
                                 key={m.value}
