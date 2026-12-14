@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\User;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -23,7 +24,8 @@ class VoiceVerificationLogger
      * Log hasil verifikasi suara
      *
      * @param array $context Konteks dari controller: user_id (akun yang dicoba, sebelum login),
-     *                       action, transaction_amount. VoiceVerificationResult bersifat
+     *                       action, transaction_amount, dan data mode pengumpulan
+     *                       (attempt_type, speaker_*, *_path). VoiceVerificationResult bersifat
      *                       readonly, jadi konteks tidak bisa ditulis ke $result->extra.
      */
     public static function log(\App\DTOs\VoiceVerificationResult|array $data, array $context = []): void
@@ -34,8 +36,23 @@ class VoiceVerificationLogger
 
         $userId = Auth::id() ?? $context['user_id'] ?? $data->extra['user_id'] ?? null;
 
+        $account = $userId ? User::find($userId) : null;
+
+        // Akun dan model selalu dicatat; pembicara hanya diketahui di mode pengumpulan data
+        $identity = [
+            'voice_model' => $account?->voice_model,
+            'account_name' => $account?->name,
+            'account_phone' => $account?->phone,
+            'attempt_type' => $context['attempt_type'] ?? null,
+            'speaker_name' => $context['speaker_name'] ?? null,
+            'speaker_phone' => $context['speaker_phone'] ?? null,
+            'audio_path' => $context['audio_path'] ?? null,
+            'enroll_path' => $context['enroll_path'] ?? null,
+        ];
+
         $logData = [
             'user_id' => $userId,
+            ...$identity,
             'timestamp' => now(self::TIMEZONE)->toDateTimeString(),
             'action' => $context['action'] ?? $data->extra['action'] ?? 'voice_verification',
             'success' => $data->success,
@@ -77,6 +94,7 @@ class VoiceVerificationLogger
         try {
             DB::table('voice_verification_logs')->insert([
                 'user_id' => $userId,
+                ...$identity,
                 'action' => $logData['action'],
                 'success' => $logData['success'],
                 'is_match' => $logData['is_match'],
@@ -97,8 +115,8 @@ class VoiceVerificationLogger
                 'created_at' => $logData['timestamp'],
             ]);
         } catch (\Exception $e) {
-            // Table might not exist yet, just log to file
-            Log::debug('Voice verification DB logging skipped: ' . $e->getMessage());
+            // Table or columns might not exist yet (run php artisan migrate); the file log above still has it
+            Log::error('Voice verification DB logging skipped: ' . $e->getMessage());
         }
     }
 

@@ -18,7 +18,7 @@ class VoiceVerificationService
      *
      * @param User $user
      * @param string $audioPath
-     * @param array $options [threshold, challenge_text]
+     * @param array $options [threshold, challenge_text, on_audio: callable(string $wavPath) dipanggil sebelum file sementara dihapus]
      * @return VoiceVerificationResult
      */
     public function verify(User $user, string $audioPath, array $options = []): VoiceVerificationResult
@@ -61,6 +61,11 @@ class VoiceVerificationService
 
             // 3. Execute Verification
             $result = $this->processorService->execute($command, $args);
+
+            // Data collection mode keeps a copy of the exact audio that was scored
+            if ($result->success && isset($options['on_audio'])) {
+                $options['on_audio']($wavPath);
+            }
 
             // 4. Cleanup
             $this->audioService->cleanup([$wavPath]);
