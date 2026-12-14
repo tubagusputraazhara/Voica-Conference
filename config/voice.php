@@ -8,13 +8,17 @@ return [
     |
     | Configuration for the Python-based voice verification engine.
     | Runs as a FastAPI Microservice for performance (no cold-start).
-    | Start the server: php artisan voice:serve  OR  scripts/start-fastapi.bat
+    | Start the server: start_ai.bat
     |
     */
 
-    'api_url' => env('VOICE_API_URL', 'http://127.0.0.1:8026'),
+    'api_url' => env('VOICE_API_URL', 'http://127.0.0.1:8002'),
 
     'ffmpeg_path' => env('FFMPEG_PATH', 'ffmpeg'),
+
+    // Mode pengumpulan data uji: rekaman login suara disimpan di belakang layar.
+    // Nyalakan hanya saat mengambil data dan dengan persetujuan peserta.
+    'collect' => env('VOICE_COLLECT', false),
 
     'log_channel' => 'voice_verification',
 

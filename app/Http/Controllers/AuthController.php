@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Services\AudioProcessingService;
+use App\Services\VoiceCollectionService;
 use App\Services\VoiceEnrollmentService;
 use App\Services\VoiceVerificationService;
 use App\Services\AdaptiveThresholdService;
@@ -20,7 +21,8 @@ class AuthController extends Controller
     public function __construct(
         protected VoiceEnrollmentService $enrollmentService,
         protected VoiceVerificationService $verificationService,
-        protected AudioProcessingService $audioService
+        protected AudioProcessingService $audioService,
+        protected VoiceCollectionService $collectionService
     ) {}
 
     /**
@@ -126,7 +128,8 @@ class AuthController extends Controller
             'phone' => 'required|string',
         ]);
 
-        $user = User::where('phone', $request->phone)->orWhere('name', $request->phone)->first();
+        [$phone, $attemptType] = VoiceCollectionService::parsePhone($request->phone);
+        $user = User::where('phone', $phone)->orWhere('name', $phone)->first();
 
         if (!$user || !$user->hasVoiceEnrolled()) {
             return back()->withErrors(['voice_audio' => 'Pengguna belum terdaftar atau belum mendaftarkan suara'])->with('mode', 'login');
@@ -137,14 +140,19 @@ class AuthController extends Controller
                 ? $request->file('voice_audio_file')->getRealPath()
                 : $this->audioService->base64ToTempFile($request->voice_audio_base64);
 
+            $collected = [];
             $threshold = AdaptiveThresholdService::getThreshold()['threshold'];
 
             $result = $this->verificationService->verify($user, $audioPath, [
-                'threshold' => $threshold
+                'threshold' => $threshold,
+                // Mode pengumpulan data: simpan rekaman sebelum file sementaranya dihapus
+                'on_audio' => VoiceCollectionService::enabled() ? function (string $wavPath) use (&$collected, $user, $attemptType) {
+                    $collected = $this->collectionService->store($user, $wavPath, $attemptType);
+                } : null,
             ]);
 
             // Log for analytics (nobody is logged in yet, so pass the account being tried)
-            VoiceVerificationLogger::log($result, ['user_id' => $user->id]);
+            VoiceVerificationLogger::log($result, ['user_id' => $user->id, 'action' => 'login'] + $collected);
 
             if (!$result->success) {
                 return back()->withErrors(['voice_audio' => 'Error: ' . $result->error])->with('mode', 'login');

@@ -25,10 +25,9 @@ import uvicorn
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 # Import the ECAPA-TDNN module eagerly (default/most-used model, kept warm
-# in RAM at startup like before). ResNet-34 / WavLM are lazy-loaded on
-# first request via get_model_module() below -- they pull in heavy extra
-# deps (pyannote.audio, transformers) that shouldn't be paid for unless
-# actually used.
+# in RAM at startup like before). ResNet-34 is pre-loaded too, in
+# lifespan() below. WavLM is lazy-loaded on first request via
+# get_model_module() because it needs transformers and is hidden in the UI.
 import voice_processor_ecapa
 from voice_processor_ecapa import get_verifier, DEVICE
 
@@ -85,7 +84,15 @@ async def lifespan(app: FastAPI):
     except Exception as e:
         print(f"\u274c Failed to load models: {str(e)}", file=sys.stderr)
         traceback.print_exc()
-        
+
+    # Pre-load ResNet-34 as well: the first load can take close to a minute,
+    # longer than Laravel waits when a user switches model. Kept separate so
+    # a missing pyannote.audio does not stop ECAPA from working.
+    try:
+        get_model_module('resnet34').get_verifier()
+    except Exception as e:
+        print(f"[WARN] ResNet-34 not available: {e}", file=sys.stderr)
+
     yield
     
     # Shutdown
