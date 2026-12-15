@@ -108,7 +108,7 @@ export default function VoiceModelForm({ user }) {
                         <VoiceVisualizer isActive={isRecording} color={isRecording ? '#f43f5e' : '#2dd4bf'} analyserRef={analyserRef} />
                     </div>
 
-                    <div className="flex items-center justify-center gap-3">
+                    <div className="flex flex-wrap items-center justify-center gap-3">
                         {!isRecording ? (
                             <button
                                 onClick={startRecording}
@@ -117,7 +117,7 @@ export default function VoiceModelForm({ user }) {
                             >
                                 <span className="flex items-center gap-2 text-white">
                                     <Mic className="w-4 h-4 text-teal-400" />
-                                    {data.voice_audio_base64 ? 'Rekam Ulang' : 'Mulai Perekaman'}
+                                    {data.voice_audio_base64 ? 'Rekam Ulang Suara' : 'Rekam Suara'}
                                 </span>
                             </button>
                         ) : (
@@ -133,13 +133,18 @@ export default function VoiceModelForm({ user }) {
                             <button
                                 onClick={() => new Audio(audioUrl).play()}
                                 type="button"
-                                className="p-3 bg-teal-500/20 hover:bg-teal-500/30 rounded-full transition-all border border-teal-400/20 active:scale-95"
-                                title="Dengarkan rekaman"
+                                className="px-6 py-3 text-sm font-bold text-white bg-teal-500/20 hover:bg-teal-500/30 rounded-full transition-all border border-teal-400/20 active:scale-95"
                             >
-                                <Volume2 className="w-4 h-4 text-teal-400" />
+                                <span className="flex items-center gap-2">
+                                    <Volume2 className="w-4 h-4 text-teal-400" />
+                                    Dengarkan Suara
+                                </span>
                             </button>
                         )}
                     </div>
+                    <p className="mt-4 text-[11px] text-center text-white uppercase tracking-tighter font-bold">
+                        Ucapkan: "Voica buka kunci dompet saya hari ini"
+                    </p>
                     {errors.voice_audio && <p className="text-rose-400 text-xs font-bold mt-3 text-center">{errors.voice_audio}</p>}
                 </div>
 

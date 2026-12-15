@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Services\VoiceCollectionService;
 use App\Services\VoiceVerificationLogger;
 use Illuminate\Console\Command;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
@@ -15,7 +16,9 @@ use Illuminate\Support\Facades\Storage;
  */
 class VoiceExport extends Command
 {
-    protected $signature = 'voice:export';
+    protected $signature = 'voice:export
+        {--since= : Hanya data mulai waktu ini (WIB), misalnya "2026-12-15 07:00"}
+        {--until= : Hanya data sebelum waktu ini (WIB)}';
 
     protected $description = 'Ekspor data uji suara ke CSV dan hitung FAR/FRR ECAPA vs ResNet-34';
 
@@ -24,7 +27,10 @@ class VoiceExport extends Command
 
     public function handle(): int
     {
-        $rows = DB::table('voice_verification_logs')->whereNotNull('attempt_type')->orderBy('id')->get();
+        $rows = DB::table('voice_verification_logs')->whereNotNull('attempt_type')
+            ->when($this->option('since'), fn ($q, $time) => $q->where('created_at', '>=', Carbon::parse($time)->toDateTimeString()))
+            ->when($this->option('until'), fn ($q, $time) => $q->where('created_at', '<', Carbon::parse($time)->toDateTimeString()))
+            ->orderBy('id')->get();
         if ($rows->isEmpty()) {
             $this->warn('Belum ada data uji.');
             return self::SUCCESS;
