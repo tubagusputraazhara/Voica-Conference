@@ -8,12 +8,9 @@ import {
 } from '@heroicons/react/24/solid';
 import SettingsSection from './SettingsSection';
 import VoiceVisualizer from '../VoiceVisualizer';
+import VoiceRecordedToast from '../Voice/VoiceRecordedToast';
 import { useAudioRecorder } from '../../Hooks/useAudioRecorder';
-
-const VOICE_MODELS = [
-    { value: 'ecapa', label: 'ECAPA-TDNN', desc: 'Baseline — seimbang & sudah teruji' },
-    { value: 'resnet34', label: 'ResNet-34', desc: 'Ringan & cepat' },
-];
+import { VOICE_MODELS, VOICE_MODEL_INTRO, VOICE_MODEL_HINT } from '../../Constants/voiceModels';
 
 // WavLM is no longer offered, but older accounts may still be enrolled with it.
 const MODEL_LABEL = {
@@ -23,8 +20,9 @@ const MODEL_LABEL = {
 
 export default function VoiceModelForm({ user }) {
     const [justUpdated, setJustUpdated] = useState(false);
+    const [recordedAt, setRecordedAt] = useState(null); // pop up "Suara berhasil direkam"
 
-    const { data, setData, post, processing, errors, reset } = useForm({
+    const { data, setData, post, processing, errors, reset, clearErrors } = useForm({
         voice_model: VOICE_MODELS.some(m => m.value === user.voice_model) ? user.voice_model : 'ecapa',
         voice_audio_base64: '',
         current_password: '',
@@ -35,6 +33,7 @@ export default function VoiceModelForm({ user }) {
         reader.readAsDataURL(blob);
         reader.onloadend = () => {
             setData('voice_audio_base64', reader.result);
+            if (blob.size > 0) setRecordedAt(Date.now());
         };
     };
 
@@ -44,6 +43,7 @@ export default function VoiceModelForm({ user }) {
 
     const submit = (e) => {
         e.preventDefault();
+        setRecordedAt(null);
         post('/settings/voice-model', {
             forceFormData: true,
             preserveScroll: true,
@@ -62,9 +62,14 @@ export default function VoiceModelForm({ user }) {
             description={`Saat ini: ${user.voice_model ? MODEL_LABEL[user.voice_model] ?? user.voice_model : 'Belum diatur'}`}
             icon={Mic}
         >
+            <VoiceRecordedToast
+                recordedAt={recordedAt}
+                nextStep="Isi kata sandi, lalu klik Ganti Model."
+                onClose={() => setRecordedAt(null)}
+            />
             <form onSubmit={submit} className="space-y-8">
                 <p className="text-xs text-slate-500 leading-relaxed font-medium">
-                    Ganti backbone AI yang dipakai untuk verifikasi suara Anda. Data akun (nama, saldo, transaksi) <strong>tidak akan hilang</strong> —
+                    {VOICE_MODEL_INTRO} Jika model diganti, data akun (nama, saldo, transaksi) <strong>tidak akan hilang</strong> —
                     hanya cara sistem mengenali suara Anda yang diperbarui.
                 </p>
 
@@ -77,7 +82,7 @@ export default function VoiceModelForm({ user }) {
                                 type="button"
                                 onClick={() => setData('voice_model', m.value)}
                                 disabled={processing}
-                                className={`p-4 rounded-2xl border text-left transition-all ${
+                                className={`flex flex-col justify-start p-4 rounded-2xl border text-left transition-all ${
                                     data.voice_model === m.value
                                         ? 'border-teal-500 bg-teal-50 ring-2 ring-teal-500/30'
                                         : 'border-slate-100 bg-white hover:border-slate-200'
@@ -89,10 +94,12 @@ export default function VoiceModelForm({ user }) {
                                         <span className="text-[9px] font-black text-teal-600 uppercase">Aktif</span>
                                     )}
                                 </span>
-                                <span className="block text-[10px] text-slate-400 mt-1 leading-tight">{m.desc}</span>
+                                <span className="block text-[11px] font-bold text-teal-600 mt-1">{m.tag}</span>
+                                <span className="block text-[11px] text-slate-500 mt-1 leading-snug">{m.desc}</span>
                             </button>
                         ))}
                     </div>
+                    <p className="text-[11px] text-slate-500 ml-1 leading-snug">{VOICE_MODEL_HINT}</p>
                 </div>
 
                 <div className="bg-slate-900 border border-white/5 rounded-[32px] p-6 shadow-2xl">
@@ -111,7 +118,7 @@ export default function VoiceModelForm({ user }) {
                     <div className="flex flex-wrap items-center justify-center gap-3">
                         {!isRecording ? (
                             <button
-                                onClick={startRecording}
+                                onClick={() => { setRecordedAt(null); clearErrors('voice_audio'); startRecording(); }}
                                 type="button"
                                 className="px-6 py-3 bg-white/10 rounded-full text-sm font-bold transition-all border border-white/10 hover:bg-white/20 active:scale-95"
                             >

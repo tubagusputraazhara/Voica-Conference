@@ -3,12 +3,16 @@ import { Head, Link, useForm, router, usePage } from '@inertiajs/react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MicrophoneIcon as Mic, PhoneIcon as Phone, LockClosedIcon as Lock, UserIcon, ArrowRightIcon as ArrowRight, XMarkIcon as X, CheckCircleIcon as CheckCircle2, ExclamationCircleIcon as AlertCircle, SpeakerWaveIcon as Volume2 } from '@heroicons/react/24/solid';
 import VoiceVisualizer from '../Components/VoiceVisualizer';
+import VoiceRecordedToast from '../Components/Voice/VoiceRecordedToast';
 import { useAudioRecorder } from '../Hooks/useAudioRecorder';
+import { VOICE_MODELS, VOICE_MODEL_INTRO, VOICE_MODEL_HINT } from '../Constants/voiceModels';
 
 export default function Auth({ mode = 'login', status: propStatus }) {
     const { props } = usePage();
     const { flash, status: sessionStatus } = props;
     const status = propStatus || sessionStatus;
+    const [flashHidden, setFlashHidden] = useState(false);
+    useEffect(() => setFlashHidden(false), [flash, status]); // pesan baru dari server tampil lagi
     
     const [authMode, setAuthMode] = useState(mode);
     
@@ -17,8 +21,9 @@ export default function Auth({ mode = 'login', status: propStatus }) {
     }, [mode]);
     const [isVoiceLogin, setIsVoiceLogin] = useState(false);
     const [voiceStatus, setVoiceStatus] = useState('idle'); // idle, recording, processing, success, error
+    const [recordedAt, setRecordedAt] = useState(null); // pop up "Suara berhasil direkam"
     
-    const { data, setData, post, processing, errors, reset } = useForm({
+    const { data, setData, post, processing, errors, reset, clearErrors } = useForm({
         name: '',
         phone: '',
         password: '',
@@ -26,15 +31,6 @@ export default function Auth({ mode = 'login', status: propStatus }) {
         voice_audio_base64: '',
         voice_model: 'ecapa',
     });
-
-    // Model verifikasi suara yang bisa dipilih user saat mendaftar.
-    // Model yang dipilih di sini TERIKAT ke akun (dipakai lagi otomatis
-    // setiap login suara), karena embedding antar model tidak bisa
-    // dibandingkan satu sama lain.
-    const VOICE_MODELS = [
-        { value: 'ecapa', label: 'ECAPA-TDNN', desc: 'Baseline — seimbang & sudah teruji' },
-        { value: 'resnet34', label: 'ResNet-34', desc: 'Ringan & cepat' },
-    ];
 
     // Validasi Biodata Register (4 field wajib terisi & password cocok)
     const bioBioValid =
@@ -59,10 +55,23 @@ export default function Auth({ mode = 'login', status: propStatus }) {
         reader.onloadend = () => {
             setData('voice_audio_base64', reader.result);
             setVoiceStatus('ready');
+            if (blob.size > 0) setRecordedAt(Date.now());
         };
     };
 
     const { isRecording, audioUrl, analyserRef, startRecording, stopRecording, clearAudio } = useAudioRecorder({ onStop: handleVoiceStop });
+
+    // Pesan dari percobaan sebelumnya (misal suara ditolak) tidak boleh terbawa saat pindah Login/Daftar atau pindah tab
+    const clearMessages = () => {
+        clearErrors();
+        setFlashHidden(true);
+        setRecordedAt(null);
+    };
+
+    const switchLoginTab = (useVoice) => {
+        if (useVoice !== isVoiceLogin) clearMessages();
+        setIsVoiceLogin(useVoice);
+    };
 
     const toggleMode = () => {
         const newMode = authMode === 'login' ? 'register' : 'login';
@@ -71,10 +80,12 @@ export default function Auth({ mode = 'login', status: propStatus }) {
         setVoiceStatus('idle');
         clearAudio();
         reset();
+        clearMessages();
     };
 
     const handleSubmit = (e) => {
         e.preventDefault();
+        setRecordedAt(null);
         
         if (isVoiceLogin && authMode === 'login') {
             post('/voice-login');
@@ -119,7 +130,7 @@ export default function Auth({ mode = 'login', status: propStatus }) {
             <div className="flex flex-wrap items-center justify-center gap-3">
                 {!isRecording ? (
                     <button 
-                        onClick={!panelDisabled ? startRecording : undefined}
+                        onClick={!panelDisabled ? () => { setRecordedAt(null); clearErrors('voice_audio'); startRecording(); } : undefined}
                         type="button"
                         disabled={panelDisabled}
                         className={`px-6 py-3 bg-white/10 rounded-full text-sm font-bold transition-all border border-white/10 group ${panelDisabled ? 'cursor-not-allowed' : 'hover:bg-white/20 active:scale-95'}`}
@@ -166,6 +177,11 @@ export default function Auth({ mode = 'login', status: propStatus }) {
     return (
         <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6 font-inter">
             <Head title={authMode === 'login' ? 'Login' : 'Daftar Akun'} />
+            <VoiceRecordedToast
+                recordedAt={recordedAt}
+                nextStep={`Klik ${authMode === 'register' ? 'Daftar Akun' : 'Masuk Sekarang'} untuk melanjutkan.`}
+                onClose={() => setRecordedAt(null)}
+            />
 
             <div className="w-full max-w-[1050px] bg-white rounded-[40px] shadow-2xl shadow-slate-200 overflow-hidden flex flex-col md:flex-row">
                 {/* SISI KIRI (HIJAU TUA): 38% pada desktop, proporsional untuk branding & headline */}
@@ -255,7 +271,7 @@ export default function Auth({ mode = 'login', status: propStatus }) {
 
                         {/* Flash Messages */}
                         <AnimatePresence>
-                            {(status || flash?.success || flash?.error || errors.error) && (
+                            {!flashHidden && (status || flash?.success || flash?.error || errors.error) && (
                                 <motion.div
                                     initial={{ opacity: 0, height: 0, marginBottom: 0 }}
                                     animate={{ opacity: 1, height: 'auto', marginBottom: 24 }}
@@ -276,13 +292,13 @@ export default function Auth({ mode = 'login', status: propStatus }) {
                         {authMode === 'login' && (
                             <div className="flex p-1 bg-slate-50 rounded-2xl mb-8 border border-slate-100">
                                 <button 
-                                    onClick={() => setIsVoiceLogin(false)}
+                                    onClick={() => switchLoginTab(false)}
                                     className={`flex-1 py-3 rounded-xl text-sm font-bold transition-all ${!isVoiceLogin ? 'bg-white shadow-sm text-teal-600' : 'text-slate-400 hover:text-slate-600'}`}
                                 >
                                     Kata Sandi
                                 </button>
                                 <button 
-                                    onClick={() => setIsVoiceLogin(true)}
+                                    onClick={() => switchLoginTab(true)}
                                     className={`flex-1 py-3 rounded-xl text-sm font-bold transition-all ${isVoiceLogin ? 'bg-white shadow-sm text-teal-600' : 'text-slate-400 hover:text-slate-600'}`}
                                 >
                                     Suara (Biometrik)
@@ -364,10 +380,12 @@ export default function Auth({ mode = 'login', status: propStatus }) {
                                 </div>
                             )}
 
-                            {/* Pilihan Model Verifikasi Suara (Register saja) */}
+                            {/* Pilihan Model Verifikasi Suara (Register saja). Model terikat ke akun dan dipakai lagi
+                                setiap login suara, karena embedding antar model tidak bisa dibandingkan. */}
                             {authMode === 'register' && (
                                 <div className="space-y-2">
                                     <label className="text-xs font-bold uppercase tracking-wider text-slate-400 ml-1">Model Verifikasi Suara</label>
+                                    <p className="text-[11px] text-slate-500 ml-1 leading-snug">{VOICE_MODEL_INTRO}</p>
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                         {VOICE_MODELS.map((m) => (
                                             <button
@@ -375,18 +393,19 @@ export default function Auth({ mode = 'login', status: propStatus }) {
                                                 type="button"
                                                 onClick={() => setData('voice_model', m.value)}
                                                 disabled={processing}
-                                                className={`p-3 rounded-xl border text-left transition-all ${
+                                                className={`flex flex-col justify-start p-3 rounded-xl border text-left transition-all ${
                                                     data.voice_model === m.value
                                                         ? 'border-teal-500 bg-teal-50 ring-2 ring-teal-500/30'
                                                         : 'border-slate-100 bg-slate-50 hover:border-slate-200'
                                                 }`}
                                             >
                                                 <span className="block text-xs font-bold text-slate-800">{m.label}</span>
-                                                <span className="block text-[10px] text-slate-400 mt-0.5 leading-tight">{m.desc}</span>
+                                                <span className="block text-[11px] font-bold text-teal-600 mt-0.5">{m.tag}</span>
+                                                <span className="block text-[11px] text-slate-500 mt-1 leading-snug">{m.desc}</span>
                                             </button>
                                         ))}
                                     </div>
-                                    <p className="text-[10px] text-slate-400 ml-1">Model ini akan dipakai otomatis setiap Anda login pakai suara.</p>
+                                    <p className="text-[11px] text-slate-500 ml-1 leading-snug">{VOICE_MODEL_HINT} Model ini dipakai otomatis setiap Anda login dengan suara dan bisa diganti di Pengaturan.</p>
                                     {errors.voice_model && <p className="text-rose-500 text-[10px] font-bold mt-1 ml-1">{errors.voice_model}</p>}
                                 </div>
                             )}
