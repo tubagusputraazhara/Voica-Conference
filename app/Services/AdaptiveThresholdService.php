@@ -16,8 +16,10 @@ class AdaptiveThresholdService
      * Threshold defaults
      */
     const THRESHOLD_RELAXED = 0.25;    // 62.5% - Untuk re-verify dalam 10 menit
-    const THRESHOLD_STANDARD = 0.40;   // 70% - Default (AASIST grey zone adds +0.10 -> 75%)
-    const THRESHOLD_HIGH = 0.45;       // 72.5% - Transaksi besar
+    // Sementara, dari data uji 14 peserta (15-16 Des 2026): titik EER bersama ECAPA-TDNN dan ResNet-34, yaitu
+    // saat FRR (2/82) = FAR (26/1066) = 2,44% pada skor 73,998%. Hitung ulang setiap data peserta bertambah.
+    const THRESHOLD_STANDARD = 0.48;   // 74% - Default untuk semua model (AASIST grey zone adds +0.10 -> 79%)
+    const THRESHOLD_HIGH = self::THRESHOLD_STANDARD; // Transaksi besar - tidak boleh lebih longgar dari default
     const THRESHOLD_STRICT = 0.55;     // 77.5% - Transaksi sangat besar / high risk
 
     /**
